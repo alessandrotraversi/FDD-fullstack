@@ -1,0 +1,4 @@
+run_id,runtime,variant,run_order,date,model,claude_code_version,wave,features,max_parallel,M1_wave_wallclock_min,M2_detection_latency_median_s,M2_detection_latency_max_s,M3_blocked_unseen_min,M4_human_interventions,M4_reasons,M5_orchestration_failures,M5_details,M6_orchestrator_tokens,M7_glue_loc,M8_features_done,M8_features_total,M8_avg_fix_cycles,notes
+example-1,tmux,as-is,1,YYYY-MM-DD,,,,F03;F05;F07,3,,,,,,,,,,986,,,,"baseline without D6 bug fixes"
+example-2,tmux,fixed,2,YYYY-MM-DD,,,,F03;F05;F07,3,,,,,,,,,,,,,,"tee + BSD date fixed"
+example-3,herdr,sketch,3,YYYY-MM-DD,,,,F03;F05;F07,3,,,,,,,,,,,,,,
