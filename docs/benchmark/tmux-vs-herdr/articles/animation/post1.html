@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>tmux vs herdr — no papel</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 1080px; height: 1080px; background: #0e1116; overflow: hidden; }
+  body { font-family: "Inter", "DejaVu Sans", sans-serif; color: #e8ebf0; position: relative; }
+  .scene { position: absolute; inset: 0; padding: 64px; opacity: 0; }
+  .mono { font-family: "DejaVu Sans Mono", monospace; }
+
+  /* scene 1 — title */
+  #s1 { display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; gap: 28px; }
+  #s1 h1 { font-size: 112px; font-weight: 800; letter-spacing: -3px; }
+  #s1 h1 .vs { color: #6b7280; font-weight: 500; font-size: 72px; margin: 0 24px; }
+  #s1 p { font-size: 38px; color: #aab2bf; line-height: 1.35; max-width: 860px; }
+  .tag { display: inline-block; border: 2px solid #3a4250; border-radius: 999px; padding: 10px 26px; font-size: 26px; color: #aab2bf; }
+
+  /* scene 2 — panes */
+  #s2 h2 { font-size: 44px; font-weight: 700; margin-bottom: 36px; text-align: center; }
+  .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 36px; }
+  .col h3 { font-size: 40px; font-weight: 800; margin-bottom: 18px; }
+  .col.tmux h3 { color: #7ee2a8; }
+  .col.herdr h3 { color: #b9a4ff; }
+  .pane { background: #161b22; border: 2px solid #2a313c; border-radius: 16px; padding: 18px 20px; margin-bottom: 16px; height: 150px; position: relative; }
+  .pane .name { font-size: 24px; color: #8b95a5; }
+  .pane .line { font-size: 22px; color: #c9d1d9; margin-top: 12px; white-space: nowrap; }
+  .badge { position: absolute; right: 16px; top: 14px; font-size: 22px; font-weight: 700; padding: 6px 14px; border-radius: 999px; }
+  .b-running { background: #2a313c; color: #aab2bf; }
+  .b-working { background: #173a75; color: #9cc3ff; }
+  .b-blocked { background: #5a3d06; color: #ffd27a; }
+  .b-done { background: #0f4a2c; color: #7ee2a8; }
+  .caption { font-size: 28px; line-height: 1.3; margin-top: 10px; min-height: 76px; }
+  .col.tmux .caption { color: #ff9b8f; }
+  .col.herdr .caption { color: #ffd27a; }
+  .bell { position: absolute; right: 18px; bottom: 14px; font-size: 34px; }
+
+  /* scene 3 — pros/cons */
+  #s3 h2 { font-size: 48px; font-weight: 800; margin-bottom: 34px; text-align: center; }
+  #s2, #s3 { display: flex; flex-direction: column; justify-content: center; }
+  .card { background: #161b22; border: 2px solid #2a313c; border-radius: 20px; padding: 32px 30px 18px; }
+  .card h3 { font-size: 46px; font-weight: 800; margin-bottom: 22px; }
+  .item { font-size: 32px; line-height: 1.3; margin-bottom: 26px; display: flex; gap: 14px; }
+  .item .ic { font-weight: 800; width: 34px; flex: none; }
+  .pro .ic { color: #2fbf71; }
+  .con .ic { color: #ff6b5b; }
+  .item small { display: block; font-size: 23px; color: #8b95a5; margin-top: 4px; }
+
+  /* scene 4 — verdict */
+  #s4 { display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; gap: 30px; }
+  #s4 .k { font-size: 34px; color: #8b95a5; text-transform: uppercase; letter-spacing: 6px; }
+  #s4 h2 { font-size: 84px; font-weight: 800; line-height: 1.08; letter-spacing: -2px; }
+  #s4 .row { display: flex; gap: 24px; margin-top: 8px; }
+  #s4 .pill { font-size: 32px; padding: 16px 30px; border-radius: 16px; background: #161b22; border: 2px solid #2a313c; }
+  #s4 .foot { font-size: 26px; color: #6b7280; margin-top: 16px; }
+</style>
+</head>
+<body>
+
+<section class="scene" id="s1">
+  <span class="tag">Comparação no papel</span>
+  <h1>tmux<span class="vs">vs</span>herdr</h1>
+  <p>3 agentes de código rodando em paralelo.<br>Quem te diz o que está acontecendo?</p>
+</section>
+
+<section class="scene" id="s2">
+  <h2>O mesmo trabalho, duas visões</h2>
+  <div class="cols">
+    <div class="col tmux">
+      <h3>tmux</h3>
+      <div class="pane"><span class="name mono">F03 · upload</span><span class="badge b-running">running</span><div class="line mono" id="t1">▌ implementando fase 2…</div></div>
+      <div class="pane"><span class="name mono">F05 · extração</span><span class="badge b-running">running</span><div class="line mono" id="t2">Allow this command? (y/n)</div></div>
+      <div class="pane"><span class="name mono">F07 · admin</span><span class="badge b-running">running</span><div class="line mono" id="t3">✓ PR aberta</div></div>
+      <div class="caption" id="capT">Tudo aparece como “running”.</div>
+    </div>
+    <div class="col herdr">
+      <h3>herdr</h3>
+      <div class="pane"><span class="name mono">F03 · upload</span><span class="badge" id="h1b"></span><div class="line mono">▌ implementando fase 2…</div></div>
+      <div class="pane"><span class="name mono">F05 · extração</span><span class="badge" id="h2b"></span><div class="line mono">Allow this command? (y/n)</div><span class="bell" id="bell">🔔</span></div>
+      <div class="pane"><span class="name mono">F07 · admin</span><span class="badge" id="h3b"></span><div class="line mono">✓ PR aberta</div></div>
+      <div class="caption" id="capH">Cada agente com seu estado real.</div>
+    </div>
+  </div>
+</section>
+
+<section class="scene" id="s3">
+  <h2>Vantagens e desvantagens</h2>
+  <div class="cols">
+    <div class="card">
+      <h3 style="color:#7ee2a8">tmux</h3>
+      <div class="item pro" data-i="0"><span class="ic">+</span><div>Está em todo lugar<small>servidor, CI, container</small></div></div>
+      <div class="item pro" data-i="1"><span class="ic">+</span><div>Estável há 15+ anos<small>zero dependência nova</small></div></div>
+      <div class="item con" data-i="2"><span class="ic">−</span><div>Não enxerga os agentes<small>travado ou pronto = “running”</small></div></div>
+      <div class="item con" data-i="3"><span class="ic">−</span><div>Muito código de cola<small>~1.000 linhas no meu harness</small></div></div>
+    </div>
+    <div class="card">
+      <h3 style="color:#b9a4ff">herdr</h3>
+      <div class="item pro" data-i="0"><span class="ic">+</span><div>Sabe o estado de cada agente<small>working · blocked · idle</small></div></div>
+      <div class="item pro" data-i="1"><span class="ic">+</span><div>Feito para automação<small>CLI em JSON, “wait”, notificações</small></div></div>
+      <div class="item con" data-i="2"><span class="ic">−</span><div>Projeto jovem<small>versão 0.x, API ainda muda</small></div></div>
+      <div class="item con" data-i="3"><span class="ic">−</span><div>Mais uma dependência<small>instalar em cada máquina</small></div></div>
+    </div>
+  </div>
+</section>
+
+<section class="scene" id="s4">
+  <span class="k">Veredito no papel</span>
+  <h2>Abstrair,<br>não substituir.</h2>
+  <div class="row">
+    <span class="pill"><b style="color:#7ee2a8">tmux</b> no CI</span>
+    <span class="pill"><b style="color:#b9a4ff">herdr</b> no dev local</span>
+  </div>
+  <span class="foot">Próximo passo: medir numa execução real.</span>
+</section>
+
+<script>
+  // Deterministic timeline: render(t) draws the frame at t seconds, so the capture script
+  // can step through time without relying on CSS animation timing.
+  const DURATION = 14;
+  const clamp = (x) => Math.max(0, Math.min(1, x));
+  const ease = (x) => 1 - Math.pow(1 - clamp(x), 3);
+  const window_ = (t, a, b, fade = 0.4) => Math.min(ease((t - a) / fade), ease((b - t) / fade));
+
+  const scenes = [["s1", 0, 2.6], ["s2", 2.6, 7.4], ["s3", 7.4, 11.4], ["s4", 11.4, DURATION + 0.4]];
+
+  function setBadge(id, state) {
+    const el = document.getElementById(id);
+    el.className = "badge b-" + state;
+    el.textContent = state;
+  }
+
+  function herdrStates(t) {
+    const s = t - 2.6;
+    return [
+      "working",
+      s < 1.2 ? "working" : "blocked",
+      s < 0.8 ? "working" : "done",
+    ];
+  }
+
+  function render(t) {
+    for (const [id, a, b] of scenes) {
+      const o = id === "s1" && t < 0.4 ? 1 : window_(t, a, b);
+      const el = document.getElementById(id);
+      el.style.opacity = o;
+      el.style.transform = `translateY(${(1 - o) * 24}px)`;
+    }
+
+    const [h1, h2, h3] = herdrStates(t);
+    setBadge("h1b", h1); setBadge("h2b", h2); setBadge("h3b", h3);
+
+    const s = t - 2.6;
+    const bell = document.getElementById("bell");
+    bell.style.opacity = h2 === "blocked" ? 1 : 0;
+    bell.style.transform = `rotate(${h2 === "blocked" ? Math.sin(s * 14) * 18 : 0}deg)`;
+
+    const blockedMin = Math.max(1, Math.floor(clamp((s - 1.2) / 3.0) * 47));
+    document.getElementById("capT").textContent = s < 1.4
+      ? "Tudo aparece como “running”."
+      : `F05 travado há ${blockedMin} min… e ninguém sabe.`;
+    document.getElementById("capH").textContent = s < 1.4
+      ? "Cada agente com seu estado real."
+      : "F05 pediu ajuda: aviso na hora.";
+
+    document.getElementById("t1").textContent = "▌ implementando fase 2" + ".".repeat(1 + Math.floor(t * 3) % 3);
+
+    document.querySelectorAll("#s3 .item").forEach((el) => {
+      const i = Number(el.dataset.i);
+      const o = ease((t - 7.8 - i * 0.55) / 0.35);
+      el.style.opacity = o;
+      el.style.transform = `translateX(${(1 - o) * -20}px)`;
+    });
+  }
+
+  window.DURATION = DURATION;
+  window.render = render;
+  render(0.5);
+</script>
+</body>
+</html>
